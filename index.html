@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموسوعة الإسلامية</title>
+    <style>
+        :root { --primary: #064e3b; --gold: #b45309; --bg: #fdfbf7; }
+        body { font-family: 'Amiri', serif; background-color: var(--bg); margin: 0; padding: 0; scroll-behavior: smooth; }
+        nav { background: white; padding: 15px 0; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; }
+        nav a { text-decoration: none; color: var(--primary); font-weight: bold; font-size: 0.9em; }
+        .hero { background: linear-gradient(rgba(6, 78, 59, 0.8), rgba(6, 78, 59, 0.8)), url('https://images.unsplash.com/photo-1590076202481-22c6fb5fbd3b?auto=format&fit=crop&q=80&w=1000'); background-size: cover; background-position: center; height: 30vh; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; padding: 20px; }
+        .section-header { color: var(--primary); border-right: 5px solid var(--gold); padding-right: 15px; margin: 30px 0 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .box { background: white; border: 1px solid #ddd; padding: 15px; text-align: center; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .box:hover { background: var(--primary); color: white; }
+        #content-view { display: none; background: white; padding: 30px; border-radius: 15px; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .article-body { font-size: 1.4em; text-align: justify; line-height: 1.8; white-space: pre-line; }
+        .misbaha-container { background: white; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-top: 20px; border: 2px solid var(--primary); }
+        .counter-display { font-size: 4em; color: var(--primary); margin: 10px 0; font-family: sans-serif; }
+        .tap-btn { width: 120px; height: 120px; border-radius: 50%; background: var(--primary); color: white; border: 5px solid #043a2c; font-size: 1.2em; cursor: pointer; }
+        footer { text-align: center; padding: 40px; font-weight: bold; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="#quran-sec">القرآن</a>
+    <a href="#prophets-sec">الأنبياء</a>
+    <a href="#dua-sec">الأدعية</a>
+    <a href="#misbaha-sec">المسبحة</a>
+</nav>
+
+<div class="hero">
+    <h1>صدقة جارية</h1>
+    <p>موسوعة شاملة لعلوم الدين</p>
+</div>
+
+<div class="container" id="home-view">
+    
+    <h2 id="quran-sec" class="section-header">القرآن الكريم</h2>
+    <div class="grid" id="quran-list"></div>
+
+    <h2 id="prophets-sec" class="section-header">سير الأنبياء (قصص كاملة)</h2>
+    <div class="grid" id="prophets-list"></div>
+
+    <h2 id="dua-sec" class="section-header">الأدعية الجامعة</h2>
+    <div class="grid" id="dua-list"></div>
+
+    <h2 id="misbaha-sec" class="section-header">المسبحة الإلكترونية</h2>
+    <div class="misbaha-container">
+        <select id="thikr-select" style="padding: 10px; width: 100%; margin-bottom: 10px; font-family: 'Amiri';">
+            <option>سبحان الله</option>
+            <option>الحمد لله</option>
+            <option>لا إله إلا الله</option>
+            <option>الله أكبر</option>
+        </select>
+        <div class="counter-display" id="counter">0</div>
+        <button class="tap-btn" onclick="increment()">اضغط</button><br>
+        <button onclick="resetCounter()" style="margin-top:10px; cursor:pointer;">تصفير</button>
+    </div>
+</div>
+
+<div class="container" id="content-view">
+    <button onclick="goHome()" style="background:var(--gold); color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; margin-bottom:20px;">العودة للرئيسية</button>
+    <div id="content-body"></div>
+</div>
+
+<footer><p>تقبل الله منا ومنكم صالح الأعمال</p></footer>
+
+<script>
+    // قاعدة بيانات سير الأنبياء والأدعية
+    const database = {
+        "آدم": "خلق الله آدم عليه السلام بيده من طين، وعلمه الأسماء كلها، وأمر الملائكة بالسجود له تكريماً. عاش في الجنة مع زوجته حواء، ثم نزل إلى الأرض ليكون أول خليفة فيها، وهو أبو البشر جميعاً.",
+        "نوح": "أول المرسلين، دعا قومه 950 عاماً إلى توحيد الله، فكذبوه، فأمره الله بصنع سفينة عظيمة. أرسل الله الطوفان فأغرق الكافرين ونجى الله نوحاً ومن معه من المؤمنين والحيوانات.",
+        "إبراهيم": "خليل الرحمن، جاهد ضد الأصنام ونجاه الله من النار التي ألقي فيها. بنى الكعبة المشرفة مع ابنه إسماعيل، وهو الأب الروحي للأنبياء بعده.",
+        "موسى": "كليم الله، أرسله الله إلى فرعون بالمعجزات كالعصا واليد البيضاء. شق الله له البحر لينجو بقومه، وأنزل عليه التوراة في سيناء.",
+        "عيسى": "كلمة الله ألقاها إلى مريم، ولد بغير أب كمعجزة، وكان يحيي الموتى ويبرئ الأكمه والأبرص بإذن الله. رفعه الله إليه وسينزل في آخر الزمان.",
+        "محمد ﷺ": "خاتم الأنبياء والمرسلين، نزل عليه القرآن الكريم في غار حراء. أسس دولة الإسلام ونشر العدل والتوحيد في الأرض، وهو الشفيع لنا يوم القيامة.",
+        "سيد الاستغفار": "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء لك بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت.",
+        "دعاء الهم": "اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضلع الدين، وغلبة الرجال."
+    };
+
+    // توليد الأنبياء
+    const pList = document.getElementById('prophets-list');
+    ["آدم", "نوح", "إبراهيم", "موسى", "عيسى", "محمد ﷺ"].forEach(p => {
+        let b = document.createElement('div'); b.className = 'box'; b.innerText = p;
+        b.onclick = () => showContent(p); pList.appendChild(b);
+    });
+
+    // توليد الأدعية
+    const dList = document.getElementById('dua-list');
+    ["سيد الاستغفار", "دعاء الهم"].forEach(d => {
+        let b = document.createElement('div'); b.className = 'box'; b.innerText = d;
+        b.onclick = () => showContent(d); dList.appendChild(b);
+    });
+
+    // توليد القرآن
+    const surahs = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
+    const qGrid = document.getElementById('quran-list');
+    surahs.forEach((s, i) => {
+        let b = document.createElement('div'); b.className = 'box'; b.innerText = s;
+        b.onclick = () => fetchQuran(i + 1, s); qGrid.appendChild(b);
+    });
+
+    async function fetchQuran(id, name) {
+        showLoading();
+        try {
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}`);
+            const d = await res.json();
+            let txt = d.data.ayahs.map(a => `${a.text} <span style="color:var(--gold)">(${a.numberInSurah})</span>`).join(" ");
+            document.getElementById('content-body').innerHTML = `<h2>سورة ${name}</h2><div class="article-body" style="text-align:center">${txt}</div>`;
+        } catch(e) { document.getElementById('content-body').innerHTML = "تعذر التحميل."; }
+    }
+
+    function showContent(key) {
+        document.getElementById('home-view').style.display = 'none';
+        document.getElementById('content-view').style.display = 'block';
+        document.getElementById('content-body').innerHTML = `<h2>${key}</h2><div class="article-body">${database[key]}</div>`;
+        window.scrollTo(0,0);
+    }
+
+    function showLoading() {
+        document.getElementById('home-view').style.display = 'none';
+        document.getElementById('content-view').style.display = 'block';
+        document.getElementById('content-body').innerHTML = "جاري التحميل...";
+    }
+
+    function goHome() {
+        document.getElementById('home-view').style.display = 'block';
+        document.getElementById('content-view').style.display = 'none';
+    }
+
+    // المسبحة
+    let count = 0;
+    function increment() {
+        count++;
+        document.getElementById('counter').innerText = count;
+        if(navigator.vibrate) navigator.vibrate(50);
+    }
+    function resetCounter() { count = 0; document.getElementById('counter').innerText = 0; }
+</script>
+</body>
+</html>
